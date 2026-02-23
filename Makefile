@@ -14,14 +14,26 @@ UNAME_S := $(shell uname -s)
 CXX = g++
 CXXFLAGS = -std=c++11
 
-# Raylib configuration using pkg-config
-RAYLIB_CFLAGS = $(shell pkg-config --cflags raylib)
-RAYLIB_LIBS = $(shell pkg-config --libs raylib)
+# Raylib configuration using pkg-config when available
+HAS_PKG_CONFIG := $(shell command -v pkg-config >/dev/null 2>&1 && echo yes || echo no)
+RAYLIB_CFLAGS =
+RAYLIB_LIBS =
+
+ifeq ($(HAS_PKG_CONFIG),yes)
+    RAYLIB_CFLAGS = $(shell pkg-config --cflags raylib)
+    RAYLIB_LIBS = $(shell pkg-config --libs raylib)
+endif
 
 ifeq ($(UNAME_S), Darwin)
     # macOS configuration
-    CXXFLAGS += -arch arm64 $(RAYLIB_CFLAGS)
-    LIBS = $(RAYLIB_LIBS) -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo
+    ifneq ($(strip $(RAYLIB_CFLAGS)),)
+        CXXFLAGS += -arch arm64 $(RAYLIB_CFLAGS)
+        LIBS = $(RAYLIB_LIBS) -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo
+    else
+        # Homebrew fallback when pkg-config is unavailable
+        CXXFLAGS += -arch arm64 -I/opt/homebrew/include
+        LIBS = -L/opt/homebrew/lib -lraylib -framework OpenGL -framework Cocoa -framework IOKit -framework CoreVideo
+    endif
     EXEC = ./$(TARGET)
 else ifneq (,$(findstring MINGW,$(UNAME_S)))
     # Windows configuration (assumes raylib in C:/raylib)
