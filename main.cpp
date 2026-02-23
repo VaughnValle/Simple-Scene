@@ -87,6 +87,7 @@ Texture2D gBoneTexture;
 Texture2D gBlasterTexture;
 Texture2D gBlasterAttackTexture;
 Texture2D gCharacterAttack;
+Sound gMegalovaniaFx = {0};
 
 // Other Floats
 float gPreviousTicks = 0.0f,
@@ -112,8 +113,8 @@ void initialise()
 {
     InitWindow(SCREEN_WIDTH, SCREEN_HEIGHT, "Undertale Battle");
     InitAudioDevice();
-    Sound megalovaniaFx = LoadSound("Assets/megalovania.wav");
-    PlaySound(megalovaniaFx);
+    gMegalovaniaFx = LoadSound("Assets/megalovania.wav");
+    PlaySound(gMegalovaniaFx);
 
     gSansTexture = LoadTexture(SANS_FP);
     gHeartTexture = LoadTexture(Player_Heart);
@@ -411,14 +412,16 @@ void render()
 
 void shutdown()
 {
-    CloseAudioDevice();
-    CloseWindow();
     UnloadTexture(gHeartTexture);
     UnloadTexture(gBoneTexture);
     UnloadTexture(gBorderTexture);
     UnloadTexture(gSansTexture);
     UnloadTexture(gBlasterTexture);
     UnloadTexture(gBlasterAttackTexture);
+    UnloadTexture(gCharacterAttack);
+    UnloadSound(gMegalovaniaFx);
+    CloseAudioDevice();
+    CloseWindow();
 }
 
 int main(void)
